@@ -33,7 +33,7 @@ Certifique-se de ter o Python instalado em sua máquina. Você também precisar�
    Clone este repositório para sua máquina local:
 
    ```bash
-   git clone https://github.com/Ceciliacombat/JuniorGames-.git
+   git clone https://github.com/Ceciliacombat/Junior_Games.git
 
 2. **Instale as Dependências**
 
