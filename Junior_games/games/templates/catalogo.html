@@ -1,0 +1,63 @@
+{% extends "homepage.html" %}
+
+{% block style %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/catalogo.css') }}">
+{% endblock %}
+
+{% block header %}
+<header class="main-header">
+    <img src="{{ url_for('static', filename='imagens/logo.png') }}" alt="Junior Games Logo" class="banner-logo">
+</header>
+
+<nav class="main-nav">
+    <!-- Botão Voltar -->
+    <a href="#" onclick="history.back(); return false;" class="btn-icon back-button">
+        <img src="{{ url_for('static', filename='imagens/icone-voltar.png') }}" alt="Voltar" class="nav-icon">
+    </a>
+    
+    <!-- Botão Carrinho -->
+    <a href="{{ url_for('app_routes.carrinho') }}" class="btn-icon cart-button">
+        <img src="{{ url_for('static', filename='imagens/icone-carrinho.png') }}" alt="Carrinho" class="nav-icon">
+    </a>
+</nav>
+{% endblock %}
+
+{% block main1 %}
+<main>
+    <!-- Título da Página -->
+    <h1 class="catalogo-titulo">Jogos de {{ plataforma_nome }}</h1>
+
+    <div class="lista-jogos">
+        {% for jogo in jogos %}
+        <div class="card-jogo">
+
+            <!-- Imagem do jogo -->
+            <img src="{{ url_for('static', filename='imagens/jogos/' + jogo.imagem) }}" 
+                 alt="{{ jogo.nome }}" 
+                 class="img-capa">
+
+            <div class="info-jogo">
+                <h3 class="titulo-jogo">{{ jogo.nome }}</h3>
+
+                <!-- Descrição -->
+                <p class="descricao-jogo">{{ jogo.descricao }}</p>
+
+                <p class="valor-jogo">
+                    Valor: <br>
+                    <strong>R$ {{ "%.2f"|format(jogo.preco) }}</strong>
+                </p>
+
+                <!-- Botão Adicionar ao Carrinho -->
+                <form action="{{ url_for('app_routes.adicionar_ao_carrinho', jogo_id=jogo.id) }}" method="POST">
+                    <button class="btn-adicionar" type="submit">Adicionar ao carrinho</button>
+                </form>
+            </div>
+
+        </div>
+        {% else %}
+            <p style="text-align:center;">Nenhum jogo cadastrado nesta categoria ainda.</p>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "homepage.html" %}
+
+{% block style %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/homepage.css') }}">
+    <!-- Carrega o CSS novo -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_pedidos.css') }}">
+{% endblock %}
+
+{% block header %}
+    <header class="main-header">
+        <img src="{{ url_for('static', filename='imagens/logo.png') }}" alt="Junior Games Logo" class="banner-logo">
+    </header>
+    <nav class="main-nav">
+        <!-- Botão Voltar para o Dashboard -->
+        <a href="{{ url_for('app_routes.admin_dashboard') }}" class="btn-icon back-button">
+            <img src="{{ url_for('static', filename='imagens/icone-voltar.png') }}" alt="Voltar" class="nav-icon">
+        </a>
+        
+        <!-- Botão Sair -->
+        <a href="{{ url_for('app_routes.admin_logout') }}" class="btn-icon cart-button" style="border-radius: 15px; width: auto; padding: 0 15px; font-weight: bold; font-size: 0.9rem; color: #d32f2f; text-decoration: none;">
+            Sair
+        </a>
+    </nav>
+{% endblock %}
+
+{% block main1 %}
+<main class="admin-pedidos-container">
+    <h2 class="admin-pedidos-titulo">Pedidos Recebidos</h2>
+
+    {% if not pedidos %}
+        <p style="text-align: center; color: #555;">Nenhum pedido recebido ainda.</p>
+    {% else %}
+        <!-- Loop por cada pedido -->
+        {% for pedido in pedidos %}
+        <div class="pedido-card">
+            <div class="pedido-header">
+                <h3>Pedido #{{ pedido.id }}</h3>
+                
+                <!-- Div para agrupar data e status -->
+                <div class="header-info">
+                    <!-- Usa a nova variável 'data_pedido_local' formatada -->
+                    <span class="data-pedido">
+                        {{ pedido.data_pedido_local.strftime('%d/%m/%Y às %H:%M') }}
+                    </span>
+                    
+                    <!-- Status (Pendente ou Concluído) -->
+                    <span class="pedido-status status-{{ pedido.status|lower }}">
+                        {{ pedido.status }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Informações do Cliente -->
+            <div class="cliente-info">
+                <strong>Cliente:</strong> {{ pedido.nome_comprador }} <br>
+                <strong>Telefone:</strong> {{ pedido.telefone_comprador }} <br>
+                <strong>CPF:</strong> {{ pedido.cpf_comprador }}
+            </div>
+
+            <!-- Informações da Entrega e Pagamento -->
+            <div class="pedido-info">
+                <strong>Total: R$ {{ "%.2f"|format(pedido.valor_total)|replace('.', ',') }}</strong>
+                <span class="entrega-tipo 
+                    {% if pedido.tipo_entrega == 'frete' %}entrega-frete{% else %}entrega-retirada{% endif %}"
+                >
+                    {{ pedido.tipo_entrega|title }}
+                </span>
+                
+                {% if pedido.endereco_entrega %}
+                    <p class="endereco-pedido">
+                        <strong>Endereço:</strong> {{ pedido.endereco_entrega }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Lista de Itens do Pedido -->
+            <div class="itens-lista">
+                <strong>Itens:</strong>
+                <ul>
+                    {% for item in pedido.itens %}
+                    <li>
+                        <!-- Foto do Jogo -->
+                        <img src="{{ url_for('static', filename='imagens/jogos/' + item.jogo.imagem) }}" alt="{{ item.jogo.nome }}" class="item-img-admin">
+                        
+                        <!-- Detalhes do Item -->
+                        <div>
+                            <span class="item-qty">{{ item.quantidade }}x</span>
+                            <span class="item-nome">{{ item.jogo.nome }} ({{ item.jogo.plataforma|upper }})</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <!-- Botão de Ação do Admin -->
+            <div class="pedido-acao">
+                {% if pedido.status == 'Pendente' %}
+                    <a href="{{ url_for('app_routes.concluir_pedido', pedido_id=pedido.id) }}" class="btn-concluir">
+                        Marcar como Entregue/Retirado
+                    </a>
+                {% else %}
+                    <span class="pedido-concluido">
+                        ✓ Pedido Concluído
+                    </span>
+                {% endif %}
+            </div>
+
+        </div>
+        {% endfor %}
+    {% endif %}
+
+</main>
+{% endblock %}
+
+{% block footer %}
+    <!-- Rodapé vazio -->
+{% endblock %}
